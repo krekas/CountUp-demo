@@ -18,6 +18,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use UnitEnum;
+use Xplodman\CountUp\Tables\Columns\CountUpColumn;
 
 /**
  * What the stock on the shelves is worth: the report the accountant asks for at the end of
@@ -72,22 +73,27 @@ class InventoryValuation extends Page implements HasTable
                     ->color('gray')
                     ->sortable(),
 
-                TextColumn::make('quantity_on_hand')
+                CountUpColumn::make('quantity_on_hand')
                     ->label('On hand')
-                    ->numeric()
+                    ->countUpDecimals(0)
+                    ->countUpDuration(750)
                     ->sortable()
                     ->alignEnd()
                     ->summarize(Sum::make()->label('Total units')),
 
-                TextColumn::make('purchase_price')
+                CountUpColumn::make('purchase_price')
                     ->label('Unit cost')
-                    ->money('AUD')
+                    ->countUpDecimals(2)
+                    ->countUpPrefix('$')
+                    ->countUpDuration(750)
                     ->sortable()
                     ->alignEnd(),
 
-                TextColumn::make('stock_value')
+                CountUpColumn::make('stock_value')
                     ->label('Stock value')
-                    ->money('AUD')
+                    ->countUpDecimals(2)
+                    ->countUpPrefix('$')
+                    ->countUpDuration(750)
                     ->sortable()
                     ->alignEnd()
                     ->weight(FontWeight::Bold)

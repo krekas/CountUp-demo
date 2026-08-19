@@ -14,6 +14,7 @@ use App\Models\PurchaseOrderItem;
 use App\Models\StockMovement;
 use App\Models\User;
 use Livewire\Livewire;
+use Xplodman\CountUp\Tables\Columns\CountUpColumn;
 
 use function Pest\Laravel\actingAs;
 
@@ -117,6 +118,17 @@ it('values the stock on the valuation report, and totals it', function () {
 
     Livewire::test(InventoryValuation::class)
         ->assertOk()
+        ->assertTableColumnExists('quantity_on_hand', fn ($column): bool => $column instanceof CountUpColumn
+            && $column->getCountUpDecimals() === 0
+            && $column->getCountUpDuration() === 750)
+        ->assertTableColumnExists('purchase_price', fn ($column): bool => $column instanceof CountUpColumn
+            && $column->getCountUpDecimals() === 2
+            && $column->getCountUpPrefix() === '$'
+            && $column->getCountUpDuration() === 750)
+        ->assertTableColumnExists('stock_value', fn ($column): bool => $column instanceof CountUpColumn
+            && $column->getCountUpDecimals() === 2
+            && $column->getCountUpPrefix() === '$'
+            && $column->getCountUpDuration() === 750)
         // Most valuable first: that is the line the owner wants to see.
         ->assertCanSeeTableRecords([$expensive, $cheap], inOrder: true)
         ->assertTableColumnStateSet('stock_value', 1500.00, $expensive)
