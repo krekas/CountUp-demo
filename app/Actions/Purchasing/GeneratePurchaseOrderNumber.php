@@ -24,7 +24,12 @@ class GeneratePurchaseOrderNumber
 
             $latest = PurchaseOrder::query()
                 ->where('po_number', 'like', $prefix.'%')
-                ->orderByDesc('po_number')
+                // Order by the numeric sequence, not lexically: once the sequence passes
+                // 9999 the suffix grows a digit, and a plain string sort ranks
+                // 'PO-2026-9999' above 'PO-2026-10000', handing 10000 out a second time.
+                // Longest-first, then lexical, is the numeric order for a zero-padded
+                // suffix of any width.
+                ->orderByRaw('LENGTH(po_number) DESC, po_number DESC')
                 ->lockForUpdate()
                 ->value('po_number');
 
